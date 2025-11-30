@@ -1,35 +1,34 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 
 // Middleware to check if the user is authenticated
 module.exports = (req, res, next) => {
-  const authHeader = req.get('Authorization');
+  const authHeader = req.get("Authorization");
 
   // Check if the Authorization header is present
   if (!authHeader) {
-    const error = new Error('Not authenticated');
-    error.statusCode = 401;
-    throw error;
+    req.auth = false;
+    next();
   }
 
   // extract the token from the header
-  const token = authHeader.split(' ')[1];
+  const token = authHeader.split(" ")[1];
 
   // Verify the token
   let decodedToken;
   try {
-    decodedToken = jwt.verify(token, 'somesecretkey');
+    decodedToken = jwt.verify(token, "somesecretkey");
   } catch (err) {
-    err.statusCode = 500;
-    throw err;
+    req.auth = false;
+    next();
   }
 
   // Check if the token is valid
   if (!decodedToken) {
-    const error = new Error('Not authenticated');
-    error.statusCode = 401;
-    throw error;
+    req.auth = false;
+    next();
   }
 
   req.userId = decodedToken.userId;
+  req.auth = true;
   next();
 };
